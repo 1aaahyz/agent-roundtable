@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="'Inter','PingFang SC','Microsoft YaHei','Segoe UI',sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9fafc"/>
+      <stop offset="0.55" stop-color="#eef2fa"/>
+      <stop offset="1" stop-color="#e3ebfb"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="14%" cy="6%" r="55%">
+      <stop offset="0" stop-color="#3b6fe0" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#3b6fe0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="92%" cy="98%" r="55%">
+      <stop offset="0" stop-color="#7db4ff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#7db4ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b6fe0"/>
+      <stop offset="1" stop-color="#24479e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow1)"/>
+  <rect width="1280" height="640" fill="url(#glow2)"/>
+
+  <!-- round-table motif (top right) -->
+  <g opacity="0.9">
+    <circle cx="1120" cy="140" r="106" fill="none" stroke="#3b6fe0" stroke-opacity="0.20" stroke-width="2" stroke-dasharray="6 8"/>
+    <circle cx="1120" cy="140" r="60" fill="#ffffff" opacity="0.88" stroke="#bcd4ff" stroke-width="2"/>
+    <text x="1120" y="134" font-size="19" font-weight="700" fill="#2d59c4" text-anchor="middle">同一张</text>
+    <text x="1120" y="159" font-size="19" font-weight="700" fill="#2d59c4" text-anchor="middle">桌子</text>
+    <circle cx="1120" cy="32" r="18" fill="#3b6fe0"/>
+    <text x="1120" y="37" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">调研</text>
+    <circle cx="1022" cy="204" r="18" fill="#16855b"/>
+    <text x="1022" y="209" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">写手</text>
+    <circle cx="1222" cy="204" r="18" fill="#b7791f"/>
+    <text x="1222" y="209" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">审校</text>
+    <line x1="1120" y1="50" x2="1120" y2="80" stroke="#3b6fe0" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5"/>
+    <line x1="1036" y1="193" x2="1072" y2="172" stroke="#3b6fe0" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5"/>
+    <line x1="1208" y1="193" x2="1172" y2="172" stroke="#3b6fe0" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5"/>
+  </g>
+
+  <!-- brand -->
+  <g transform="translate(96,88)">
+    <rect width="76" height="76" rx="20" fill="url(#mark)"/>
+    <text x="38" y="53" font-size="40" font-weight="700" fill="#ffffff" text-anchor="middle">圆</text>
+    <text x="100" y="34" font-size="22" font-weight="600" fill="#6b7688" letter-spacing="4">AGENT ROUNDTABLE</text>
+    <text x="100" y="70" font-size="26" font-weight="600" fill="#232b3a">智能体圆桌 · 本机多 Agent 协作工作台</text>
+  </g>
+
+  <!-- headline -->
+  <text x="96" y="286" font-size="60" font-weight="700" fill="#141a24" letter-spacing="-1">多个 AI Agent，围坐同一张桌子。</text>
+  <text x="96" y="346" font-size="28" font-weight="500" fill="#4d586b">同一份上下文 · 按轮发言 · 互相审校 · 最终由你验收</text>
+
+  <!-- pills -->
+  <g font-size="20" font-weight="600">
+    <rect x="96" y="414" width="280" height="48" rx="24" fill="rgba(59,111,224,0.10)" stroke="rgba(59,111,224,0.34)"/>
+    <text x="236" y="445" fill="#2d59c4" text-anchor="middle">本机运行 · 数据不出门</text>
+
+    <rect x="392" y="414" width="256" height="48" rx="24" fill="rgba(255,255,255,0.82)" stroke="rgba(197,204,216,0.7)"/>
+    <text x="520" y="445" fill="#232b3a" text-anchor="middle">Next.js · TypeScript</text>
+
+    <rect x="664" y="414" width="240" height="48" rx="24" fill="rgba(255,255,255,0.82)" stroke="rgba(197,204,216,0.7)"/>
+    <text x="784" y="445" fill="#232b3a" text-anchor="middle">有界讨论 · 人类裁决</text>
+
+    <rect x="920" y="414" width="112" height="48" rx="24" fill="rgba(255,255,255,0.82)" stroke="rgba(197,204,216,0.7)"/>
+    <text x="976" y="445" fill="#232b3a" text-anchor="middle">MIT</text>
+  </g>
+
+  <!-- bottom meta -->
+  <rect x="96" y="532" width="1088" height="1" fill="rgba(20,26,36,0.12)"/>
+  <text x="96" y="580" font-size="21" font-weight="500" fill="#6b7688" font-family="'SF Mono',Consolas,monospace">$ npm run dev  →  http://127.0.0.1:3000</text>
+  <text x="1184" y="580" font-size="21" font-weight="600" fill="#2d59c4" text-anchor="end" font-family="'SF Mono',Consolas,monospace">github.com/1aaahyz/agent-roundtable</text>
+</svg>

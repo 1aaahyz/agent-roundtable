@@ -1,5 +1,8 @@
 # 智能体圆桌 · Agent Roundtable
 
+[![tests](https://github.com/1aaahyz/agent-roundtable/actions/workflows/tests.yml/badge.svg)](https://github.com/1aaahyz/agent-roundtable/actions/workflows/tests.yml)
+[![license](https://img.shields.io/badge/license-MIT-3b6fe0.svg)](./LICENSE)
+
 > 多个 AI Agent 围坐同一张桌子讨论、分工、互相审校，由你主持并最终裁决。**全部跑在你自己的电脑上。**
 
 ![工作区总览](screenshots/overview.png)
@@ -313,7 +316,9 @@ node scripts/smoke.mjs # API 全量回归（需服务运行中）
 node scripts/visual-check.mjs   # 多分辨率界面检查（需本机有 Edge/Chromium）
 ```
 
-`smoke.mjs` 覆盖鉴权、越权、轮数上限、审批过期、产物终态锁定、原型污染、SSRF、幂等去重等场景。
+`smoke.mjs` 覆盖鉴权、越权、轮数上限、审批过期、产物终态锁定、原型污染、SSRF、幂等去重等场景（共 53 项断言）。
+
+GitHub Actions 在每次 push / PR 时对 Node 20 与 22 自动执行：`typecheck` → `build` → 启动生产服务 → `smoke.mjs`（53 项）→ `redact-check.mjs`（脱敏规则 4 项），配置见 [`.github/workflows/tests.yml`](.github/workflows/tests.yml)。
 
 ---
 

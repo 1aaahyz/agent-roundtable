@@ -1,0 +1,49 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    env:
+      CREDENTIAL_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      AUTH_PASSWORD: demo-2026
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Smoke test + redaction check
+        run: |
+          npm run start > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/login; then break; fi
+            sleep 1
+          done
+          curl -s -o /dev/null -w "server HTTP %{http_code}\n" http://127.0.0.1:3000/login
+          node scripts/smoke.mjs
+          node scripts/redact-check.mjs
+
+      - name: Server log
+        if: failure()
+        run: cat server.log || true
