@@ -45,7 +45,15 @@ export function getDb(): Promise<Database> {
     try {
       const raw = await fs.readFile(FILE, "utf8");
       db = normalize(JSON.parse(raw) as Database);
-    } catch {
+    } catch (err) {
+      // B8: preserve the corrupt file for forensics before rebuilding from seed
+      if (err instanceof Error && "code" in err === false) {
+        try {
+          const ts = new Date().toISOString().replace(/[:.]/g, "-");
+          await fs.rename(FILE, `${FILE}.corrupt-${ts}`);
+          console.error(`[db] db.json 解析失败，原文件已备份为 ${FILE}.corrupt-${ts}，将重建种子数据`);
+        } catch { /* rename failed — proceed with seed rebuild */ }
+      }
       db = buildSeed();
       await writeNow();
     }

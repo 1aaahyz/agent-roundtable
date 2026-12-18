@@ -282,5 +282,21 @@ check("登出后旧会话失效", r.status === 401, `status=${r.status}`);
 r = await call("/auth/login", { method: "POST", body: { email: AUTH_EMAIL, password: AUTH_PASSWORD }, anonymous: true });
 check("重新登录恢复会话", r.status === 200 && Boolean(sessionCookie));
 
+// 20. regression: paused run must not be revived to succeeded (B1)
+r = await call(`/workspaces/${WS}/tasks`, { method: "POST", body: { title: "暂停回归", goal: "验证暂停不被复活", maxRounds: 3, agentIds: ["ag_writer"] } });
+const pauseTaskId = r.json.id;
+r = await call(`/tasks/${pauseTaskId}/messages`, { method: "POST", body: { content: "开始讨论", autoRun: true } });
+const pauseRunId = r.json.run?.id;
+if (pauseRunId) {
+  // Immediately pause the run before the demo agent finishes streaming
+  await call(`/runs/${pauseRunId}/pause`, { method: "POST" });
+  // Wait for the orchestrator to attempt continuation
+  await new Promise((res) => setTimeout(res, 4000));
+  r = await call(`/runs/${pauseRunId}`);
+  check("暂停中的 Run 不被复活为 succeeded", r.json.status !== "succeeded", `status=${r.json.status}`);
+} else {
+  check("暂停回归：Run 未创建", false, "autoRun 未返回 run");
+}
+
 console.log(`\n结果：${pass} 通过 / ${fail} 失败\n`);
 process.exit(fail === 0 ? 0 : 1);

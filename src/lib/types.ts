@@ -257,6 +257,8 @@ export interface Approval {
   taskId?: ID | null;
   runId?: ID | null;
   agentId?: ID | null;
+  /** B4: artifact_submit 审批绑定的产物 ID（避免取任务第一个产物） */
+  artifactId?: ID | null;
   type: ApprovalType;
   requestSummary: string;
   riskLevel: "low" | "medium" | "high";

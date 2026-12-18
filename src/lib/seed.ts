@@ -97,7 +97,7 @@ export function buildSeed(): Database {
 
   return {
     users: [
-      { id: owner, email: "demo@agent.local", name: "工作区所有者", avatarColor: agentColor(1), passwordHash: hashPassword(process.env.AUTH_PASSWORD ?? "demo-2026"), createdAt: ago(60 * 24 * 9) },
+      { id: owner, email: "demo@agent.local", name: "工作区所有者", avatarColor: agentColor(1), passwordHash: hashPassword(process.env.AUTH_PASSWORD ?? (process.env.NODE_ENV === "production" ? (() => { throw new Error("生产环境必须设置 AUTH_PASSWORD，拒绝使用默认口令 demo-2026"); })() : "demo-2026")), createdAt: ago(60 * 24 * 9) },
     ],
     sessions: [],
     workspaces: [

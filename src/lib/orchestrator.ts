@@ -190,7 +190,9 @@ async function execute(runId: string): Promise<void> {
   addEvent(db, run, "model.call", { adapterType: agent.adapterType, mock, modelId: agent.modelId ?? null });
   for (const piece of chunks(text)) {
     const live = db.runs.find((r) => r.id === runId);
-    if (!live || ["cancelled", "failed", "timed_out"].includes(live.status)) {
+    // B1 fix: stop streaming if the run is paused (waiting_input) or terminated —
+    // not just the original terminal whitelist which missed waiting_input.
+    if (!live || live.status !== "running") {
       agent.status = "online";
       await persist();
       publish(run.workspaceId, "agent.status_changed", { agentId: agent.id, status: "online" });
@@ -218,7 +220,7 @@ async function execute(runId: string): Promise<void> {
   };
   // Re-check after the async persist above: cancel/stop may have landed mid-stream.
   const beforeCommit = db.runs.find((r) => r.id === runId);
-  if (!beforeCommit || ["cancelled", "failed", "timed_out"].includes(beforeCommit.status)) {
+  if (!beforeCommit || beforeCommit.status !== "running") {
     agent.status = "online";
     await persist();
     publish(run.workspaceId, "agent.status_changed", { agentId: agent.id, status: "online" });
@@ -257,7 +259,7 @@ async function execute(runId: string): Promise<void> {
     const approvalId = newId("apr");
     db.approvals.push({
       id: approvalId, workspaceId: run.workspaceId, taskId: task.id, runId: run.id, agentId: agent.id,
-      type: "artifact_submit", requestSummary: `提交《${task.title}.md》v1 供验收`,
+      artifactId, type: "artifact_submit", requestSummary: `提交《${task.title}.md》v1 供验收`,
       riskLevel: "low", permissions: ["artifact:submit"], status: "pending",
       expiresAt: new Date(Date.now() + 4 * 3600_000).toISOString(),
       decidedBy: null, decidedAt: null, decisionNote: null, createdAt: now(),
@@ -273,7 +275,7 @@ async function execute(runId: string): Promise<void> {
   }
 
   const atFinish = db.runs.find((r) => r.id === runId);
-  if (!atFinish || ["cancelled", "failed", "timed_out", "waiting_approval"].includes(atFinish.status)) {
+  if (!atFinish || atFinish.status !== "running") {
     agent.status = "online";
     await persist();
     publish(run.workspaceId, "agent.status_changed", { agentId: agent.id, status: "online" });

@@ -931,7 +931,10 @@ export async function dispatch(ctx: Ctx): Promise<ApiResult> {
             if (decision === "approved") {
               run.status = "running"; addRunEvent(db, run, "approval.resolved", { approved: true });
               if (approval.type === "artifact_submit") {
-                const art = approval.taskId ? db.artifacts.find((a) => a.taskId === approval.taskId) : null;
+                // B4: use the artifactId recorded at approval creation, not the first artifact of the task
+                const art = approval.artifactId
+                  ? db.artifacts.find((a) => a.id === approval.artifactId)
+                  : approval.taskId ? db.artifacts.find((a) => a.taskId === approval.taskId) : null;
                 if (art) {
                   art.status = "review"; art.updatedAt = now();
                   const task = db.tasks.find((t) => t.id === art.taskId);
@@ -1095,7 +1098,12 @@ async function handleWebhook(db: Database, agentId: string, runId: string, ctx: 
   }
   const signingSecret = secret;
   const expected = crypto.createHmac("sha256", signingSecret).update(`${timestamp}.${JSON.stringify(ctx.body)}`).digest("hex");
-  if (expected !== signature) throw new ApiError(401, "INVALID_SIGNATURE", "回调签名校验失败");
+  // B5: constant-time comparison to prevent timing oracle
+  const expectedBuf = Buffer.from(expected, "utf8");
+  const signatureBuf = Buffer.from(signature, "utf8");
+  if (expectedBuf.length !== signatureBuf.length || !crypto.timingSafeEqual(expectedBuf, signatureBuf)) {
+    throw new ApiError(401, "INVALID_SIGNATURE", "回调签名校验失败");
+  }
 
   const eventId = String(ctx.body.event_id ?? "");
   const sequence = Number(ctx.body.sequence ?? 0);
@@ -1110,6 +1118,10 @@ async function handleWebhook(db: Database, agentId: string, runId: string, ctx: 
 
   const type = String(ctx.body.type ?? "message.completed");
   const data = (ctx.body.data ?? {}) as Record<string, unknown>;
+  // B6: reject callbacks for runs already in a terminal state
+  if (["succeeded", "failed", "cancelled", "timed_out"].includes(run.status)) {
+    return done({ ok: true, ignored: true, reason: "run already terminal" });
+  }
   addRunEvent(db, run, type, { ...data, eventId, sequence, agentSequence: sequence });
   if (type === "message.completed" && data.content) {
     const task = requireTask(db, run.taskId, webhookOwnerId);

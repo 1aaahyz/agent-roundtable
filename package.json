@@ -1,7 +1,13 @@
 {
   "name": "agent-roundtable",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
+  "description": "多个 AI Agent 围坐同一任务讨论、分工、互相审校，由你主持并最终验收。全部运行在你自己电脑上。",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1aaahyz/agent-roundtable"
+  },
+  "keywords": ["multi-agent", "ai-agents", "nextjs", "typescript", "local-first", "human-in-the-loop", "agent-orchestration", "a2a"],
   "scripts": {
     "dev": "next dev -p 3000 -H 127.0.0.1",
     "build": "next build",
